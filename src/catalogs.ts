@@ -11,6 +11,7 @@ export interface ResolvedCatalog {
   type: string;
   id: string;
   resolvedId: string; // The actual ID from the manifest (may include suffixes)
+  defaultGenre?: string; // Extracted from manifest extra options
 }
 
 /**
@@ -53,10 +54,14 @@ export function resolveHeroCatalogs(manifest: AioManifest): ResolvedCatalog[] {
     }
 
     if (match) {
+      // Extract default genre if it exists in the manifest's "extra" field
+      const genreExtra = match.extra?.find((e) => e.name === 'genre');
+
       resolved.push({
         type: match.type,
         id: target.id, // The config ID (cleaner, without suffix)
         resolvedId: match.id, // The actual ID from manifest (with suffix if any)
+        defaultGenre: genreExtra?.default, // e.g., 'Day' for tmdb.trending
       });
     } else {
       console.warn(`Catalog not found in manifest: [${target.type}] ${target.id}`);

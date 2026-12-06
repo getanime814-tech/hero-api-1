@@ -1,8 +1,8 @@
 # =============================================================================
 # Cloudflare Worker — Hero Slider Data Worker
 # =============================================================================
-# This file is 100% ready to deploy. No manual secret setup required.
-# Every variable is pre-filled. Just push to GitHub and connect to Cloudflare.
+# This file is safe to be in a Public repository.
+# KV Bindings and Secrets are configured via the Cloudflare Dashboard.
 # =============================================================================
 
 name = "hero-api-1"
@@ -15,48 +15,31 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 # -----------------------------------------------------------------------------
-# KV Namespace — hero slider payload cache
+# NOTE: KV Namespace (HERO_KV) is REMOVED from here.
+# You must add it manually in the Cloudflare Dashboard under:
+# Settings -> Bindings -> Add -> KV Namespace
+# Variable name: HERO_KV
 # -----------------------------------------------------------------------------
-# Binding "HERO_KV" → accessed in code as env.HERO_KV
-# Namespace title (Dashboard) : hero-slider-cache-prod
-# Namespace ID                : 3a5204d1dd0546059fbf09cd6a1550f9
-# -----------------------------------------------------------------------------
-[[kv_namespaces]]
-binding = "HERO_KV"
-id = "3a5204d1dd0546059fbf09cd6a1550f9"
 
 # -----------------------------------------------------------------------------
 # Cron Triggers — auto refresh
 # -----------------------------------------------------------------------------
 # "0 */12 * * *" = 00:00 UTC and 12:00 UTC daily (2× per day).
-# Each trigger runs scheduled() → build() → KV.put() (overwrites old data).
-# To change refresh frequency:
-#   every 6h  → "0 */6 * * *"
-#   every 24h → "0 0 * * *"
 # -----------------------------------------------------------------------------
 [triggers]
 crons = ["0 */12 * * *"]
 
 # -----------------------------------------------------------------------------
-# Environment Variables — all pre-filled, no manual setup needed
+# Environment Variables
 # -----------------------------------------------------------------------------
-# ALLOWED_ORIGIN:
-#   "*" → allow any origin (development default)
-#   For production, replace with your domain, e.g.:
-#       "https://myapp.pages.dev"
-#   Multiple origins: "https://a.com,https://b.com"
-#
-# REFRESH_TOKEN:
-#   Protects /refresh and /hero?refresh=1 endpoints.
-#   Call with any one of these:
-#       GET /refresh?token=hero-slider-rfr-2026-a7K9mP2xQ4wR8nL5
-#       GET /refresh  -H "Authorization: Bearer hero-slider-rfr-2026-a7K9mP2xQ4wR8nL5"
-#       GET /refresh  -H "X-Refresh-Token: hero-slider-rfr-2026-a7K9mP2xQ4wR8nL5"
-#   Keep this value private in production (it's visible in this repo file).
+# ALLOWED_ORIGIN is safe to be public.
+# NOTE: REFRESH_TOKEN is REMOVED from here.
+# You must add it manually in the Cloudflare Dashboard under:
+# Settings -> Variables and Secrets -> Add -> Type: Secret
+# Variable name: REFRESH_TOKEN
 # -----------------------------------------------------------------------------
 [vars]
 ALLOWED_ORIGIN = "*"
-REFRESH_TOKEN  = "hero-slider-rfr-2026-a7K9mP2xQ4wR8nL5"
 
 # -----------------------------------------------------------------------------
 # Observability — structured logs in Cloudflare Dashboard

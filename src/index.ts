@@ -28,9 +28,9 @@ export default {
     }
 
     // 2. Route matching
-    // Hero Endpoints (GET only)
+    // Hero Endpoints (GET and HEAD)
     if (path === '/' || path === '/hero' || path === '/api/hero') {
-      if (method === 'GET') {
+      if (method === 'GET' || method === 'HEAD') {
         return handleHero(request, env);
       }
       return handleMethodNotAllowed(env);
@@ -44,10 +44,10 @@ export default {
       return handleMethodNotAllowed(env);
     }
 
-    // Health Endpoint (GET only)
+    // Health Endpoint (GET and HEAD)
     if (path === '/health' || path === '/api/health') {
-      if (method === 'GET') {
-        return handleHealth(env);
+      if (method === 'GET' || method === 'HEAD') {
+        return handleHealth(request, env); // <--- request প্যারামিটার পাস করা হয়েছে
       }
       return handleMethodNotAllowed(env);
     }
@@ -65,17 +65,13 @@ export default {
     env: Env, 
     ctx: ExecutionContext
   ): Promise<void> {
-    // We use ctx.waitUntil to ensure the worker doesn't terminate 
-    // before the background AIO fetches and KV writes are finished.
     ctx.waitUntil(
       (async () => {
         try {
           console.log(`[Cron] Triggered at ${new Date(event.scheduledTime).toISOString()}`);
           
-          // Build fresh data
           const payload = await buildHeroData();
 
-          // Only overwrite cache if we successfully got items
           if (payload.count > 0) {
             await setCachedHeroData(env, payload);
             console.log(`[Cron] Success: Cache updated with ${payload.count} items.`);
